@@ -31,3 +31,7 @@ oxttl = { version = "0.2.3", features = ["rdf-12"] }
 [[test]]
 name = "conformance"
 required-features = ["turtle"]
+
+[[example]]
+name = "targets"
+required-features = ["turtle"]

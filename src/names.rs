@@ -6,7 +6,7 @@
 //!
 //!   https://repolex.ai/{squad}/{user}/{namespace}/{Class}/{id}
 //!
-//! and a query or a document may write it short (goodlux, 2026-11-18):
+//! and a query or a document may write it short:
 //!
 //!   <{namespace}/{Class}/{id}>                 in the store being asked
 //!   <{user}/{namespace}/{Class}/{id}>          in another store, same squad
