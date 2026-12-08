@@ -196,8 +196,8 @@ impl Rewriter<'_> {
         // Inside GRAPH ?g, list ?g too. oxigraph binds a GRAPH variable only
         // through the patterns it can see, and it cannot see into a
         // subquery that does not list the variable: without this, a block
-        // whose every pattern fanned out came back with ?g unbound (found
-        // in Syrinx, 2026-11-19; tested against oxigraph 0.5.9).
+        // whose every pattern fanned out came back with ?g unbound (seen
+        // with oxigraph 0.5.9).
         listed.extend(self.graphs.iter().cloned());
         listed.retain(|v| !invented.contains(v));
         listed.sort_by(|a, b| a.as_str().cmp(b.as_str()));

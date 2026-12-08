@@ -77,7 +77,7 @@ Two things the host must do:
 1. **Build the index from the ontology, never from the data.** An index that depends on what a store holds goes stale the first time a new spelling is written.
 2. **Make sure no store holds a statement that uses an abstract name.** The prefixes you pass as abstract are dropped from every answer. If a store ever does hold `subtexture:title`, dropping it hides real data. Assert it in a test.
 
-What it costs, measured by w4r3z-pan on a live Pan store of 84 million statements (2026-11-19, pan 349c745). The question is "count everything that is a `pan:Media`", which fans out to three classes and finds 235,360 things:
+What it costs, measured on a live Pan store of 84 million statements. The question is "count everything that is a `pan:Media`", which fans out to three classes and finds 235,360 things:
 
 | Form | Time |
 |---|---|
@@ -110,7 +110,7 @@ Bind before rewriting, so a parameter of kind `iri` that is used as a class is r
 
 ## names
 
-The Subtexture stack writes a thing's address short in documents and queries. `<soul/Note/day-8>` is in the store being asked, `<s3lk13/copia/Moment/x>` is in another store of the same squad, and `<demolishous/tr1pl3x/soul/Note/a>` is in a store of another squad. The first form is ordinary relative resolution against the base of the store being asked. The other two are not, so `Names::apply` moves them after parsing.
+The Subtexture stack writes a thing's address short in documents and queries. `<soul/Note/day-8>` is in the store being asked, `<r0wan/copia/Moment/x>` is in another store of the same squad, and `<harbor/wr3n/soul/Note/a>` is in a store of another squad. The first form is ordinary relative resolution against the base of the store being asked. The other two are not, so `Names::apply` moves them after parsing.
 
 Which form an address is, is told by its first part: an installed namespace, a store's name or a squad's name. `Names::check` holds the table to the rules that make that unambiguous. The table is handed in by the host. A Pan running alone hands in a table of one.
 

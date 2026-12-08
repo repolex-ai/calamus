@@ -15,7 +15,7 @@
 //! The first form is ordinary relative resolution: the host parses the query
 //! with the base of the store BEING ASKED (`Names::base`), never the
 //! caller's. The other two are not: a standard parser reads
-//! `<s3lk13/copia/Moment/x>` as a path inside the store being asked. So
+//! `<r0wan/copia/Moment/x>` as a path inside the store being asked. So
 //! after parsing, `Names::apply` finds every address that landed under the
 //! base with a store's or a squad's name as its first part, and moves it to
 //! where it was meant.
@@ -218,14 +218,14 @@ mod tests {
     fn names() -> Names {
         Names {
             root: "https://repolex.ai/".into(),
-            squad: "7r1pl3f0rc3".into(),
-            user: "m4xx".into(),
+            squad: "0rchard".into(),
+            user: "juniper7".into(),
             namespaces: vec!["soul".into(), "copia".into(), "git-lex".into()],
             stores: vec![
-                store("7r1pl3f0rc3", "m4xx", Kind::Personal),
-                store("7r1pl3f0rc3", "s3lk13", Kind::Personal),
-                store("7r1pl3f0rc3", "commons", Kind::Shared),
-                store("demolishous", "tr1pl3x", Kind::Personal),
+                store("0rchard", "juniper7", Kind::Personal),
+                store("0rchard", "r0wan", Kind::Personal),
+                store("0rchard", "commons", Kind::Shared),
+                store("harbor", "wr3n", Kind::Personal),
             ],
         }
     }
@@ -247,32 +247,32 @@ mod tests {
         // A file's address has many parts and is still this store's.
         assert_eq!(at("git-lex/File/Soul/Query/recent.md"), None);
         // Another store in the same squad, and this store by its own name.
-        assert_eq!(at("s3lk13/copia/Moment/hcqgb789pbtv").as_deref(), Some("https://repolex.ai/7r1pl3f0rc3/s3lk13/copia/Moment/hcqgb789pbtv"));
-        assert_eq!(at("commons/pan/Image/x").as_deref(), Some("https://repolex.ai/7r1pl3f0rc3/commons/pan/Image/x"));
-        assert_eq!(at("m4xx/soul/Note/day-8").as_deref(), Some("https://repolex.ai/7r1pl3f0rc3/m4xx/soul/Note/day-8"));
+        assert_eq!(at("r0wan/copia/Moment/k7m2p9q4t1w8").as_deref(), Some("https://repolex.ai/0rchard/r0wan/copia/Moment/k7m2p9q4t1w8"));
+        assert_eq!(at("commons/pan/Image/x").as_deref(), Some("https://repolex.ai/0rchard/commons/pan/Image/x"));
+        assert_eq!(at("juniper7/soul/Note/day-8").as_deref(), Some("https://repolex.ai/0rchard/juniper7/soul/Note/day-8"));
         // A store in another squad.
-        assert_eq!(at("demolishous/tr1pl3x/soul/Note/a").as_deref(), Some("https://repolex.ai/demolishous/tr1pl3x/soul/Note/a"));
+        assert_eq!(at("harbor/wr3n/soul/Note/a").as_deref(), Some("https://repolex.ai/harbor/wr3n/soul/Note/a"));
         // A squad that is known, with a store that is not: refused by name.
-        assert!(n.resolve(&format!("{}demolishous/nobody/soul/Note/a", n.base())).unwrap_err().0.contains("no store named 'nobody'"));
+        assert!(n.resolve(&format!("{}harbor/nobody/soul/Note/a", n.base())).unwrap_err().0.contains("no store named 'nobody'"));
         // A first part nobody has registered is left where it is.
         assert_eq!(at("pan/Image/x"), None);
         // An address that is not under the base at all is not ours to move.
         assert_eq!(n.resolve("https://repolex.ai/ontology/soul/Note").unwrap(), None);
-        assert_eq!(n.resolve("http://example.org/s3lk13/x").unwrap(), None);
+        assert_eq!(n.resolve("http://example.org/r0wan/x").unwrap(), None);
     }
 
     #[test]
     fn short_addresses_are_moved_everywhere_a_value_can_stand() {
         let moved = applied(
-            "SELECT ?p WHERE { <soul/Note/a> ?p <s3lk13/copia/Moment/b> . ?r ?q <<( <commons/pan/Image/c> ?p ?o )>> \
-             FILTER(?o != <demolishous/tr1pl3x/soul/Note/d>) VALUES ?o { <s3lk13/soul/Note/e> } }",
+            "SELECT ?p WHERE { <soul/Note/a> ?p <r0wan/copia/Moment/b> . ?r ?q <<( <commons/pan/Image/c> ?p ?o )>> \
+             FILTER(?o != <harbor/wr3n/soul/Note/d>) VALUES ?o { <r0wan/soul/Note/e> } }",
         );
         for full in [
-            "<https://repolex.ai/7r1pl3f0rc3/m4xx/soul/Note/a>",
-            "<https://repolex.ai/7r1pl3f0rc3/s3lk13/copia/Moment/b>",
-            "<https://repolex.ai/7r1pl3f0rc3/commons/pan/Image/c>",
-            "<https://repolex.ai/demolishous/tr1pl3x/soul/Note/d>",
-            "<https://repolex.ai/7r1pl3f0rc3/s3lk13/soul/Note/e>",
+            "<https://repolex.ai/0rchard/juniper7/soul/Note/a>",
+            "<https://repolex.ai/0rchard/r0wan/copia/Moment/b>",
+            "<https://repolex.ai/0rchard/commons/pan/Image/c>",
+            "<https://repolex.ai/harbor/wr3n/soul/Note/d>",
+            "<https://repolex.ai/0rchard/r0wan/soul/Note/e>",
         ] {
             assert!(moved.contains(full), "{full} not in {moved}");
         }
@@ -280,13 +280,13 @@ mod tests {
 
     #[test]
     fn a_service_block_is_left_for_the_store_it_is_sent_to() {
-        let moved = applied("SELECT ?p WHERE { SERVICE <https://repolex.ai/ontology/pan/> { <s3lk13/copia/Moment/b> ?p ?o } }");
-        assert!(moved.contains("<https://repolex.ai/7r1pl3f0rc3/m4xx/s3lk13/copia/Moment/b>"), "{moved}");
+        let moved = applied("SELECT ?p WHERE { SERVICE <https://repolex.ai/ontology/pan/> { <r0wan/copia/Moment/b> ?p ?o } }");
+        assert!(moved.contains("<https://repolex.ai/0rchard/juniper7/r0wan/copia/Moment/b>"), "{moved}");
     }
 
     #[test]
     fn a_name_is_held_to_one_meaning() {
-        assert!(is_name("m4xx") && is_name("7r1pl3f0rc3") && is_name("s3lk13"));
+        assert!(is_name("juniper7") && is_name("0rchard") && is_name("r0wan"));
         // All hexadecimal, a dash, a capital, a dot: none is a name.
         for bad in ["4rx".replace('r', "a").replace('x', "b").as_str(), "abc123", "tr1p-l3x", "W4R3Z", "tr1p.l3x", ""] {
             assert!(!is_name(bad), "{bad}");
@@ -301,10 +301,10 @@ mod tests {
             n.check().unwrap_err().0
         };
         assert!(broken(|n| n.namespaces.push("commons".into())).contains("also a namespace"));
-        assert!(broken(|n| n.stores.push(store("s3lk13", "other", Kind::Shared))).contains("also a squad's name"));
-        assert!(broken(|n| n.stores.push(store("7r1pl3f0rc3", "ontology", Kind::Shared))).contains("reserved"));
-        assert!(broken(|n| n.stores.push(store("7r1pl3f0rc3", "abc123", Kind::Shared))).contains("g to z"));
-        assert!(broken(|n| n.stores.push(store("7r1pl3f0rc3", "s3lk13", Kind::Shared))).contains("twice"));
+        assert!(broken(|n| n.stores.push(store("r0wan", "other", Kind::Shared))).contains("also a squad's name"));
+        assert!(broken(|n| n.stores.push(store("0rchard", "ontology", Kind::Shared))).contains("reserved"));
+        assert!(broken(|n| n.stores.push(store("0rchard", "abc123", Kind::Shared))).contains("g to z"));
+        assert!(broken(|n| n.stores.push(store("0rchard", "r0wan", Kind::Shared))).contains("twice"));
         assert!(broken(|n| n.user = "nobody".into()).contains("not in the table"));
     }
 }

@@ -18,9 +18,9 @@
 //! property becomes a name only once it is bound, and is then rewritten like
 //! any other.
 //!
-//! The rule and its first tests are w4r3z's (git-lex `src/query_params.rs`,
-//! 2026-11-17). This is the copy m4xx wrote for Syrinx from those tests,
-//! moved here so there is one.
+//! The rule and its first tests come from git-lex (`src/query_params.rs`),
+//! per w4r3z. This copy was written for Syrinx from those tests and moved
+//! here so there is one.
 
 use crate::Result;
 use oxrdf::{Literal, NamedNode, Variable};
@@ -453,7 +453,7 @@ mod tests {
     use super::*;
     use spargebra::SparqlParser;
 
-    const BASE: &str = "https://repolex.ai/7r1pl3f0rc3/m4xx/";
+    const BASE: &str = "https://repolex.ai/0rchard/juniper7/";
 
     fn p(name: &str, kind: Kind, default: Option<&str>) -> Param {
         Param { name: name.into(), kind, default: default.map(str::to_string) }
@@ -539,7 +539,7 @@ mod tests {
         assert!(read_value("b", Kind::Boolean, "yes").is_err());
         assert!(read_value("x", Kind::Decimal, "-1.5").is_ok());
         // A short address is read against the base of the store being asked.
-        assert_eq!(read_value("a", Kind::Iri, "soul/Query/recent").unwrap(), Term::Iri(NamedNode::new_unchecked("https://repolex.ai/7r1pl3f0rc3/m4xx/soul/Query/recent")));
+        assert_eq!(read_value("a", Kind::Iri, "soul/Query/recent").unwrap(), Term::Iri(NamedNode::new_unchecked("https://repolex.ai/0rchard/juniper7/soul/Query/recent")));
         assert_eq!(read_value("a", Kind::Iri, "<http://e/x>").unwrap(), Term::Iri(NamedNode::new_unchecked("http://e/x")));
     }
 
