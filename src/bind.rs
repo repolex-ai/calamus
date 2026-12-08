@@ -374,6 +374,14 @@ impl Binder<'_> {
                 self.pattern(left)?;
                 self.pattern(right)?;
             }
+            // LATERAL (sep-0006): the right side runs once per row of the
+            // left. A parameter is a fixed value, so it is put in both sides
+            // as anywhere else.
+            #[cfg(feature = "sep-0006")]
+            GraphPattern::Lateral { left, right } => {
+                self.pattern(left)?;
+                self.pattern(right)?;
+            }
             GraphPattern::LeftJoin { left, right, expression } => {
                 self.pattern(left)?;
                 self.pattern(right)?;
@@ -487,6 +495,16 @@ mod tests {
         assert!(declarations(&["x".into(), "x=1".into()], BASE).unwrap_err().0.contains("twice"));
         let names: Vec<String> = declarations(&["zed".into(), "alpha=1".into()], BASE).unwrap().into_iter().map(|p| p.name).collect();
         assert_eq!(names, ["alpha", "zed"]);
+    }
+
+    #[cfg(feature = "sep-0006")]
+    #[test]
+    fn a_parameter_inside_lateral_is_filled_on_both_sides() {
+        let text = "SELECT ?d WHERE { ?b <http://e/name> ?being LATERAL { SELECT ?d WHERE { ?b <http://e/desc> ?d FILTER(?d != ?being) } } }";
+        let out = bound(text, &[p("being", Kind::String, None)], &given(&[("being", "r0wan")])).unwrap();
+        assert!(!out.contains("?being"), "{out}");
+        assert_eq!(out.matches("\"r0wan\"").count(), 2, "{out}");
+        assert!(out.contains("LATERAL"), "{out}");
     }
 
     #[test]
