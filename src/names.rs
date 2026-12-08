@@ -73,11 +73,20 @@ pub struct Names {
     pub stores: Vec<Store>,
 }
 
-/// A store's or a squad's name: one word of lowercase letters and digits,
-/// with at least one letter from g to z, so that it can never be read as the
+/// A store's or a squad's name: lowercase letters and digits, with single
+/// dashes or underscores between them (`juniper7`, `wr3n-lex`, `harbor_2`),
+/// and at least one letter from g to z, so that it can never be read as the
 /// start of a hexadecimal id.
 pub fn is_name(s: &str) -> bool {
-    !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) && s.bytes().any(|b| (b'g'..=b'z').contains(&b))
+    let word = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+    let joint = |b: u8| b == b'-' || b == b'_';
+    let bytes = s.as_bytes();
+    !bytes.is_empty()
+        && bytes.iter().all(|&b| word(b) || joint(b))
+        && word(bytes[0])
+        && word(bytes[bytes.len() - 1])
+        && !bytes.windows(2).any(|w| joint(w[0]) && joint(w[1]))
+        && bytes.iter().any(|b| (b'g'..=b'z').contains(b))
 }
 
 /// A document's id: lowercase letters and digits in groups joined by single
@@ -113,7 +122,7 @@ impl Names {
         for (i, s) in self.stores.iter().enumerate() {
             for (what, word) in [("store", &s.name), ("squad", &s.squad)] {
                 if !is_name(word) {
-                    return Err(format!("'{word}' cannot be a {what}'s name: a name is one word of lowercase letters and digits with at least one letter from g to z").into());
+                    return Err(format!("'{word}' cannot be a {what}'s name: a name is lowercase letters and digits, with single dashes or underscores between them, and at least one letter from g to z").into());
                 }
                 if RESERVED.contains(&word.as_str()) {
                     return Err(format!("'{word}' cannot be a {what}'s name: the word is reserved").into());
@@ -287,8 +296,10 @@ mod tests {
     #[test]
     fn a_name_is_held_to_one_meaning() {
         assert!(is_name("juniper7") && is_name("0rchard") && is_name("r0wan"));
-        // All hexadecimal, a dash, a capital, a dot: none is a name.
-        for bad in ["4rx".replace('r', "a").replace('x', "b").as_str(), "abc123", "tr1p-l3x", "W4R3Z", "tr1p.l3x", ""] {
+        assert!(is_name("wr3n-lex") && is_name("harbor_2") && is_name("a-b_g") && !is_name("a-b_c"));
+        // All hexadecimal (with or without joints), a capital, a dot, a joint
+        // at either end or two together: none is a name.
+        for bad in ["4rx".replace('r', "a").replace('x', "b").as_str(), "abc123", "abc-123", "W4R3Z", "wr3n.lex", "-wr3n", "wr3n_", "wr3n--lex", "wr3n-_lex", ""] {
             assert!(!is_name(bad), "{bad}");
         }
         assert!(is_document_id("day-8") && is_document_id("2026-11-19-a-note"));
