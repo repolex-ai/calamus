@@ -74,9 +74,10 @@ pub struct Names {
 }
 
 /// A store's or a squad's name: lowercase letters and digits, with single
-/// dashes or underscores between them (`juniper7`, `wr3n-lex`, `harbor_2`),
-/// and at least one letter from g to z, so that it can never be read as the
-/// start of a hexadecimal id.
+/// dashes or underscores between them (`juniper7`, `wr3n-lex`, `cafe`), and
+/// at least one letter, so that a name is never a bare number. Words made
+/// only of hexadecimal letters (`cafe`, `f00`) are names like any other: no
+/// daemon lists a store by a first-commit id any more.
 pub fn is_name(s: &str) -> bool {
     let word = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
     let joint = |b: u8| b == b'-' || b == b'_';
@@ -86,7 +87,7 @@ pub fn is_name(s: &str) -> bool {
         && word(bytes[0])
         && word(bytes[bytes.len() - 1])
         && !bytes.windows(2).any(|w| joint(w[0]) && joint(w[1]))
-        && bytes.iter().any(|b| (b'g'..=b'z').contains(b))
+        && bytes.iter().any(|b| b.is_ascii_lowercase())
 }
 
 /// A document's id: lowercase letters and digits in groups joined by single
@@ -122,7 +123,7 @@ impl Names {
         for (i, s) in self.stores.iter().enumerate() {
             for (what, word) in [("store", &s.name), ("squad", &s.squad)] {
                 if !is_name(word) {
-                    return Err(format!("'{word}' cannot be a {what}'s name: a name is lowercase letters and digits, with single dashes or underscores between them, and at least one letter from g to z").into());
+                    return Err(format!("'{word}' cannot be a {what}'s name: a name is lowercase letters and digits, with single dashes or underscores between them, and at least one letter").into());
                 }
                 if RESERVED.contains(&word.as_str()) {
                     return Err(format!("'{word}' cannot be a {what}'s name: the word is reserved").into());
@@ -296,10 +297,12 @@ mod tests {
     #[test]
     fn a_name_is_held_to_one_meaning() {
         assert!(is_name("juniper7") && is_name("0rchard") && is_name("r0wan"));
-        assert!(is_name("wr3n-lex") && is_name("harbor_2") && is_name("a-b_g") && !is_name("a-b_c"));
-        // All hexadecimal (with or without joints), a capital, a dot, a joint
-        // at either end or two together: none is a name.
-        for bad in ["4rx".replace('r', "a").replace('x', "b").as_str(), "abc123", "abc-123", "W4R3Z", "wr3n.lex", "-wr3n", "wr3n_", "wr3n--lex", "wr3n-_lex", ""] {
+        assert!(is_name("wr3n-lex") && is_name("harbor_2") && is_name("a-b_c"));
+        // Words of hexadecimal letters are names too.
+        assert!(is_name("cafe") && is_name("f00") && is_name("abc123") && is_name("deadbeef"));
+        // A bare number, a capital, a dot, a joint at either end or two
+        // together: none is a name.
+        for bad in ["123", "4-2", "W4R3Z", "wr3n.lex", "-wr3n", "wr3n_", "wr3n--lex", "wr3n-_lex", ""] {
             assert!(!is_name(bad), "{bad}");
         }
         assert!(is_document_id("day-8") && is_document_id("2026-11-19-a-note"));
@@ -314,7 +317,7 @@ mod tests {
         assert!(broken(|n| n.namespaces.push("commons".into())).contains("also a namespace"));
         assert!(broken(|n| n.stores.push(store("r0wan", "other", Kind::Shared))).contains("also a squad's name"));
         assert!(broken(|n| n.stores.push(store("0rchard", "ontology", Kind::Shared))).contains("reserved"));
-        assert!(broken(|n| n.stores.push(store("0rchard", "abc123", Kind::Shared))).contains("g to z"));
+        assert!(broken(|n| n.stores.push(store("0rchard", "123", Kind::Shared))).contains("at least one letter"));
         assert!(broken(|n| n.stores.push(store("0rchard", "r0wan", Kind::Shared))).contains("twice"));
         assert!(broken(|n| n.user = "nobody".into()).contains("not in the table"));
     }
