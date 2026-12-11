@@ -461,7 +461,7 @@ mod tests {
     use super::*;
     use spargebra::SparqlParser;
 
-    const BASE: &str = "https://repolex.ai/0rchard/juniper7/";
+    const BASE: &str = "https://subtexture.org/0rchard/juniper7/";
 
     fn p(name: &str, kind: Kind, default: Option<&str>) -> Param {
         Param { name: name.into(), kind, default: default.map(str::to_string) }
@@ -557,7 +557,7 @@ mod tests {
         assert!(read_value("b", Kind::Boolean, "yes").is_err());
         assert!(read_value("x", Kind::Decimal, "-1.5").is_ok());
         // A short address is read against the base of the store being asked.
-        assert_eq!(read_value("a", Kind::Iri, "soul/Query/recent").unwrap(), Term::Iri(NamedNode::new_unchecked("https://repolex.ai/0rchard/juniper7/soul/Query/recent")));
+        assert_eq!(read_value("a", Kind::Iri, "soul/Query/recent").unwrap(), Term::Iri(NamedNode::new_unchecked("https://subtexture.org/0rchard/juniper7/soul/Query/recent")));
         assert_eq!(read_value("a", Kind::Iri, "<http://e/x>").unwrap(), Term::Iri(NamedNode::new_unchecked("http://e/x")));
     }
 
@@ -589,7 +589,7 @@ mod tests {
             "SELECT ?d WHERE { ?b <http://e/d> ?d FILTER(?d = ?being) }",
             "SELECT ?d WHERE { ?b <http://e/d> ?d FILTER EXISTS { ?b <http://e/n> ?being } }",
             "SELECT ?d WHERE { { SELECT ?d WHERE { ?b <http://e/n> ?being ; <http://e/d> ?d } } }",
-            "SELECT ?d WHERE { SERVICE <https://repolex.ai/ontology/pan/> { ?b <http://e/n> ?being ; <http://e/d> ?d } }",
+            "SELECT ?d WHERE { SERVICE <https://subtexture.org/ontology/pan/> { ?b <http://e/n> ?being ; <http://e/d> ?d } }",
             "SELECT ?d WHERE { ?b <http://e/n>/<http://e/m> ?being ; <http://e/d> ?d }",
             "SELECT ?d WHERE { ?b <http://e/d> ?d FILTER(BOUND(?being)) }",
             "SELECT ?d WHERE { ?r ?p <<( ?b <http://e/n> ?being )>> ; <http://e/d> ?d }",
