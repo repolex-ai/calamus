@@ -18,7 +18,7 @@ calamus reads no file, opens no connection and keeps nothing between calls. The 
 
 ```toml
 [dependencies]
-calamus = { git = "https://github.com/repolex-ai/calamus", features = ["turtle"] }
+calamus = { git = "https://github.com/subtexture-org/calamus", features = ["turtle"] }
 ```
 
 Use oxigraph 0.5.6 or later with its `rdf-12` feature, and cargo will give calamus and oxigraph the same `spargebra`. The tests pass on oxigraph 0.5.9 with spargebra 0.4.6 and on oxigraph 0.5.13 with spargebra 0.4.8.
