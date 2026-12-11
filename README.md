@@ -31,8 +31,8 @@ use oxigraph::sparql::SparqlEvaluator;
 use spargebra::SparqlParser;
 
 // Once, when the engine starts: the index, from the ontology alone.
-let index = Index::from_turtle(&[SUBTEXTURE_TTL, PAN_TTL], &["https://repolex.ai/ontology/subtexture/"])?;
-let options = Options { ontology_graph_prefixes: vec!["https://repolex.ai/ontology/".into()], ontology_graphs: vec![] };
+let index = Index::from_turtle(&[SUBTEXTURE_TTL, PAN_TTL], &["https://subtexture.org/ontology/subtexture/"])?;
+let options = Options { ontology_graph_prefixes: vec!["https://subtexture.org/ontology/".into()], ontology_graphs: vec![] };
 
 // For each query that arrives on the public route or the command line:
 let base = names.base();                                  // the store BEING ASKED
@@ -93,8 +93,8 @@ To see what an ontology makes of a name:
 
 ```
 cargo run --features turtle --example targets -- \
-  https://repolex.ai/ontology/subtexture/ subtexture.ttl pan.ttl -- \
-  https://repolex.ai/ontology/pan/Media
+  https://subtexture.org/ontology/subtexture/ subtexture.ttl pan.ttl -- \
+  https://subtexture.org/ontology/pan/Media
 ```
 
 ## bind

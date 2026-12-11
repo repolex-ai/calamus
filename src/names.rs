@@ -4,7 +4,7 @@
 //!
 //! A thing's full address is
 //!
-//!   https://repolex.ai/{squad}/{user}/{namespace}/{Class}/{id}
+//!   https://subtexture.org/{squad}/{user}/{namespace}/{Class}/{id}
 //!
 //! and a query or a document may write it short:
 //!
@@ -61,7 +61,7 @@ pub struct Store {
 /// What the host knows about names, for one store being asked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Names {
-    /// Where every address starts: `https://repolex.ai/`.
+    /// Where every address starts: `https://subtexture.org/`.
     pub root: String,
     /// The squad and name of the store being asked.
     pub squad: String,
@@ -100,7 +100,7 @@ pub fn is_document_id(s: &str) -> bool {
 pub const RESERVED: &[&str] = &["ontology"];
 
 impl Names {
-    /// The base to parse with: `https://repolex.ai/{squad}/{user}/`.
+    /// The base to parse with: `https://subtexture.org/{squad}/{user}/`.
     pub fn base(&self) -> String {
         format!("{}{}/{}/", self.root, self.squad, self.user)
     }
@@ -227,7 +227,7 @@ mod tests {
 
     fn names() -> Names {
         Names {
-            root: "https://repolex.ai/".into(),
+            root: "https://subtexture.org/".into(),
             squad: "0rchard".into(),
             user: "juniper7".into(),
             namespaces: vec!["soul".into(), "copia".into(), "git-lex".into()],
@@ -257,17 +257,17 @@ mod tests {
         // A file's address has many parts and is still this store's.
         assert_eq!(at("git-lex/File/Soul/Query/recent.md"), None);
         // Another store in the same squad, and this store by its own name.
-        assert_eq!(at("r0wan/copia/Moment/k7m2p9q4t1w8").as_deref(), Some("https://repolex.ai/0rchard/r0wan/copia/Moment/k7m2p9q4t1w8"));
-        assert_eq!(at("commons/pan/Image/x").as_deref(), Some("https://repolex.ai/0rchard/commons/pan/Image/x"));
-        assert_eq!(at("juniper7/soul/Note/day-8").as_deref(), Some("https://repolex.ai/0rchard/juniper7/soul/Note/day-8"));
+        assert_eq!(at("r0wan/copia/Moment/k7m2p9q4t1w8").as_deref(), Some("https://subtexture.org/0rchard/r0wan/copia/Moment/k7m2p9q4t1w8"));
+        assert_eq!(at("commons/pan/Image/x").as_deref(), Some("https://subtexture.org/0rchard/commons/pan/Image/x"));
+        assert_eq!(at("juniper7/soul/Note/day-8").as_deref(), Some("https://subtexture.org/0rchard/juniper7/soul/Note/day-8"));
         // A store in another squad.
-        assert_eq!(at("harbor/wr3n/soul/Note/a").as_deref(), Some("https://repolex.ai/harbor/wr3n/soul/Note/a"));
+        assert_eq!(at("harbor/wr3n/soul/Note/a").as_deref(), Some("https://subtexture.org/harbor/wr3n/soul/Note/a"));
         // A squad that is known, with a store that is not: refused by name.
         assert!(n.resolve(&format!("{}harbor/nobody/soul/Note/a", n.base())).unwrap_err().0.contains("no store named 'nobody'"));
         // A first part nobody has registered is left where it is.
         assert_eq!(at("pan/Image/x"), None);
         // An address that is not under the base at all is not ours to move.
-        assert_eq!(n.resolve("https://repolex.ai/ontology/soul/Note").unwrap(), None);
+        assert_eq!(n.resolve("https://subtexture.org/ontology/soul/Note").unwrap(), None);
         assert_eq!(n.resolve("http://example.org/r0wan/x").unwrap(), None);
     }
 
@@ -278,11 +278,11 @@ mod tests {
              FILTER(?o != <harbor/wr3n/soul/Note/d>) VALUES ?o { <r0wan/soul/Note/e> } }",
         );
         for full in [
-            "<https://repolex.ai/0rchard/juniper7/soul/Note/a>",
-            "<https://repolex.ai/0rchard/r0wan/copia/Moment/b>",
-            "<https://repolex.ai/0rchard/commons/pan/Image/c>",
-            "<https://repolex.ai/harbor/wr3n/soul/Note/d>",
-            "<https://repolex.ai/0rchard/r0wan/soul/Note/e>",
+            "<https://subtexture.org/0rchard/juniper7/soul/Note/a>",
+            "<https://subtexture.org/0rchard/r0wan/copia/Moment/b>",
+            "<https://subtexture.org/0rchard/commons/pan/Image/c>",
+            "<https://subtexture.org/harbor/wr3n/soul/Note/d>",
+            "<https://subtexture.org/0rchard/r0wan/soul/Note/e>",
         ] {
             assert!(moved.contains(full), "{full} not in {moved}");
         }
@@ -290,8 +290,8 @@ mod tests {
 
     #[test]
     fn a_service_block_is_left_for_the_store_it_is_sent_to() {
-        let moved = applied("SELECT ?p WHERE { SERVICE <https://repolex.ai/ontology/pan/> { <r0wan/copia/Moment/b> ?p ?o } }");
-        assert!(moved.contains("<https://repolex.ai/0rchard/juniper7/r0wan/copia/Moment/b>"), "{moved}");
+        let moved = applied("SELECT ?p WHERE { SERVICE <https://subtexture.org/ontology/pan/> { <r0wan/copia/Moment/b> ?p ?o } }");
+        assert!(moved.contains("<https://subtexture.org/0rchard/juniper7/r0wan/copia/Moment/b>"), "{moved}");
     }
 
     #[test]
