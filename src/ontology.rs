@@ -22,7 +22,7 @@
 //!
 //! ABSTRACT NAMES. A stack may keep a layer of shared names that are never
 //! written into stored data (in Subtexture, everything under
-//! `https://repolex.ai/ontology/subtexture/`). The host names those prefixes
+//! `https://subtexture.org/ontology/subtexture/`). The host names those prefixes
 //! and they are dropped from every answer, so a shared name that one store
 //! property bridges to becomes a plain swap of one name for another. The host
 //! must make sure no store ever holds a statement with such a name, because
